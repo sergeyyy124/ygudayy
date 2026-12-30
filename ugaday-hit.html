@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>100 к 1: Угадай хит!</title>
+<meta name="claude:search" content="Музыкальное телешоу «Угадай хит» для трёх команд: 40 хитов от 80-х до 2026 года в восьми категориях, панель ведущего, табло и финал с конфетти. Неоновая сцена с эквалайзером. Ведущий подключает свои аудиофайлы.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;900&family=Manrope:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07040f;--panel:#150d2c;--v:#8b3dff;--b:#2f6bff;--p:#ff3da5;--c:#3fe0ff;--t:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0,#8b3dff55,transparent 55%),radial-gradient(ellipse at 90% 10%,#2f6bff55,transparent 55%),var(--bg);color:var(--t);font:500 16px Manrope,sans-serif;min-height:100vh;text-align:center}
+main{max-width:1000px;margin:auto;padding:16px}
+h1,h2,.big{font-family:Unbounded,sans-serif;font-weight:900;margin:12px 0}
+h1{font-size:clamp(34px,8vw,80px);line-height:1.1;text-shadow:0 0 30px var(--p)}
+h2{font-size:clamp(20px,4vw,34px)}
+button,input,select{font:800 15px Manrope,sans-serif;color:var(--t);background:var(--panel);border:1px solid var(--v);border-radius:10px;padding:10px 16px;margin:4px}
+button{cursor:pointer;transition:.2s}button:hover:not(:disabled){box-shadow:0 0 18px var(--v)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--c)}
+.go{background:linear-gradient(90deg,var(--p),var(--v));border:0;font-size:20px;padding:16px 34px;box-shadow:0 0 24px #ff3da577}
+.eq{display:flex;gap:4px;height:120px;align-items:flex-end;justify-content:center;margin:12px 0}
+.eq i{flex:1;max-width:14px;height:100%;background:linear-gradient(var(--c),var(--v),var(--p));border-radius:6px;transform-origin:bottom;transform:scaleY(.12);animation:eq 1.6s ease-in-out infinite;animation-play-state:paused}
+.idle i,.on i{animation-play-state:running}.on i{animation-duration:.6s}
+@keyframes eq{50%{transform:scaleY(1)}}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.score div{background:var(--panel);border-radius:14px;padding:10px;border:2px solid var(--b);overflow-wrap:anywhere}
+.score b{display:block;font:900 clamp(24px,6vw,48px) Unbounded,sans-serif}
+.score .hit{border-color:var(--p);animation:hit 1s 3}
+@keyframes hit{50%{box-shadow:0 0 40px var(--p);transform:scale(1.05)}}
+.ans{animation:pop .8s cubic-bezier(.2,1.6,.4,1);text-shadow:0 0 24px var(--c)}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotateX(90deg)}}
+.host{background:var(--panel);border-radius:16px;padding:12px;border:1px solid var(--b)}
+.in{animation:fade .5s}@keyframes fade{from{opacity:0;transform:translateX(40px)}}
+.row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+dialog{background:var(--panel);color:var(--t);border:2px solid var(--v);border-radius:16px;width:min(640px,94vw);max-height:85vh}
+dialog::backdrop{background:#000c}
+.song{border-bottom:1px solid #fff2;padding:8px 0;text-align:left}.song input{max-width:100%}
+canvas{position:fixed;inset:0;pointer-events:none}
+table{margin:auto;border-collapse:collapse;min-width:70%}td{padding:10px;border-bottom:1px solid #fff3}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.game{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 32px);gap:4px}
+.game p,.game h2,.game .score,.game .eq{margin:2px 0}.game .eq{height:7vh}.game .big{margin:0}.game .score b{font-size:clamp(20px,4vh,36px)}.game h2{font-size:clamp(18px,3.5vh,32px)}
+.game button{margin:2px;padding:9px 12px}.game .go{font-size:16px;padding:10px 20px}.answer{min-height:64px}#note{font-size:13px}#note:empty{display:none}
+.turn{background:var(--panel);border-radius:14px;padding:8px}.score .now{border-color:var(--c);box-shadow:0 0 18px var(--c)}.yes{background:#0b7a4b}.nope{background:#a3204f}
+</style></head><body>
+<main id="app"></main><dialog id="dlg"></dialog>
+<script>
+const CATS=['Главные хиты года','Хиты лета','Из тиктока и трендов','Дуэты и новая волна','Поп и радио','Хиты 80-х','Хиты 90-х','Хиты 2000-х'];
+const SONGS=`ДИНАСТИЯ|VILLIAN, madk1d
+Шадэ|By Индия, Xcho, МОТ
+БАНК|ICEGERGERT, Zivert
+Мальборо|SAYAN
+Феникс|BEARWOLF
+Экспонат|MIA BOYKA
+Тону|HOLLYFLAME
+GAZ|Zivert
+Базовый минимум|SABI, MIA BOYKA
+Омут|Полка, YASMI
+КУКЛА|VONAMOUR, Дискотека Авария
+Её парень|Shlузов
+Какава красота|RUDENKO, STASPROSTOKLASS
+SMS|UncleFlexxx
+Санта Лючия|GAYAZOV$ BROTHER$
+Плакала надежда|Jakone, Kiliana, Любовь Успенская
+NOBODY|Aarne, Toxi$, Big Baby Tape
+Purosangue|MACAN, Jakone
+Шёлк|Ваня Дмитриенко
+Намёк на нас|МОТ
+Помню|Jony
+Луиза|Филипп Киркоров
+Давай не ждать|Мари Краймбрери
+МЫ|IOWA
+Воин и дракон|MONA
+Миллион алых роз|Алла Пугачёва
+Белые розы|Ласковый май
+Cheri Cheri Lady|Modern Talking
+Яблоки на снегу|Михаил Муромов
+Группа крови|Кино
+Солнышко|Демо
+18 мне уже|Руки Вверх
+Тополиный пух|Иванушки International
+Ветер с моря дул|Натали
+Комбат|Любэ
+Я сошла с ума|t.A.T.u.
+Чёрные глаза|Айдамир Мугу
+Районы-кварталы|Звери
+Попытка №5|ВИА Гра
+Мой рок-н-ролл|Би-2 и Чичерина`.split('\n').map(s=>s.split('|'));
+const KEY='ugadayHit2',$=s=>document.querySelector(s);
+const fresh=()=>({view:'menu',names:['Команда №1','Команда №2','Команда №3'],scores:[0,0,0],i:0,r:{},starts:{},len:12,auto:true});
+let S=fresh();try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+
+/* локальное аудио: IndexedDB, при сбое — только память */
+const files={};let db;
+try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>{db=q.result;const c=db.transaction('a').objectStore('a').openCursor();c.onsuccess=()=>{const x=c.result;if(x){files[x.key]=x.value;x.continue()}else render()}}}catch(e){}
+function setFile(i,f){files[i]=f;try{db.transaction('a','readwrite').objectStore('a').put(f,i)}catch(e){}}
+
+const audio=new Audio();let timer,left=0,ac,hit=-1;
+function tone(notes){try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.13;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function stop(){clearInterval(timer);audio.pause();left=0;$('#eq')?.classList.remove('on');if($('#time'))$('#time').textContent=S.len+' с'}
+function play(){stop();const i=S.i;if(files[i]){if(audio.src)URL.revokeObjectURL(audio.src);audio.src=URL.createObjectURL(files[i]);audio.onloadedmetadata=()=>{audio.currentTime=+S.starts[i]||0;audio.play().catch(()=>note('Не удалось воспроизвести файл. Нажмите ещё раз или замените его в разделе «Музыка».'))}}else{tone([330,440,550]);note('Файл не подключён: включите эту песню со своего устройства или добавьте её в разделе «Музыка».')}
+left=S.len;$('#eq').classList.add('on');$('#time').textContent=left+' с';timer=setInterval(()=>{if(--left<=0){stop();tone([660,440]);if(S.auto){(S.r[S.i]||(S.r[S.i]={})).shown=true;render()}}else $('#time').textContent=left+' с'},1000)}
+const note=t=>{if($('#note'))$('#note').textContent=t};
+
+const turn=()=>(S.i+(S.r[S.i]?.tries||0))%3;
+const board=(now=-1)=>`<div class="score">${S.names.map((n,k)=>`<div class="${k==hit?'hit':k==now?'now':''}">${esc(n)}<b>${S.scores[k]}</b></div>`).join('')}</div>`;
+const eq=(c,id='')=>`<div class="eq ${c}" id="${id}" aria-hidden="true">${Array.from({length:32},(_,k)=>`<i style="animation-delay:-${(k*7%11)/8}s"></i>`).join('')}</div>`;
+const btn=(a,t,c='',d=false)=>`<button data-a="${a}" class="${c}" ${d?'disabled':''}>${t}</button>`;
+
+function render(){const a=$('#app'),i=S.i,[title,artist]=SONGS[i],r=S.r[i]||{},val=(i%5+1)*100;
+if(S.view=='menu')a.innerHTML=`${eq('idle')}<h1>100 к 1<br>Угадай хит!</h1><p>40 хитов: от 80-х до 2026 года. Одна музыкальная битва.</p>${S.names.map((n,k)=>`<input data-name="${k}" value="${esc(n)}" maxlength="24" aria-label="Название команды ${k+1}">`).join('')}<p>${btn('start',Object.values(S.r).some(x=>x.shown||x.pts)||S.i?'ПРОДОЛЖИТЬ ИГРУ':'НАЧАТЬ ИГРУ','go')}</p>${btn('rules','ПРАВИЛА')}${btn('music','Музыка')}${btn('new','Новая игра')}${board()}`;
+else if(S.view=='game'){const t=turn(),end=r.pts||(r.tries||0)>2;a.innerHTML=`<div class="game"><p>Раунд ${i+1} из ${SONGS.length} · ${CATS[i/5|0]} · ${val} баллов</p>${board(end?-1:t)}
+${eq(left>0?'on':'','eq')}<div class="big" id="time">${left>0?left:S.len} с</div><div class="answer">${r.shown?`<h2 class="ans">${esc(title)}</h2><p class="ans">${esc(artist)}</p>`:'<h2>? ? ?</h2>'}</div><p id="note" role="status"></p>
+<div class="row">${btn('play','▶ Играть фрагмент','go')}${btn('stop','■ Стоп')}${btn('show','Ответ','',r.shown)}</div>
+<div class="turn">${r.pts?`<b>+${r.pts}: ${esc(S.names[r.team])}</b> ${btn('undo','Отменить')}`:end?`<b>Никто не угадал</b> ${btn('redo','Вернуть ход')}`:`<b>Отвечает: ${esc(S.names[t])}</b><div class="row">${btn('full',`✔ Угадали +${val}`,'yes')}${btn('half',`½ Только исполнитель +${val/2}`)}${btn('no','✖ Нет, дальше','nope')}</div>`}</div>
+<div class="row nav">${btn('prev','‹ Назад','',!i)}${btn('next',i<SONGS.length-1?'Следующий ›':'К финалу','go')}</div>
+<div class="row nav">${btn('auto',`Авто-ответ: ${S.auto?'вкл':'выкл'}`)}${btn('score','Счёт')}${btn('music','Музыка')}${btn('menu','Меню')}${btn('end','Финиш')}</div></div>`}
+else{const t=S.names.map((n,k)=>[n,S.scores[k]]).sort((x,y)=>y[1]-x[1]),w=t.filter(x=>x[1]==t[0][1]);a.innerHTML=`<h2>${w.length>1?'НИЧЬЯ В МУЗЫКАЛЬНОЙ БИТВЕ!':'ПОБЕДИТЕЛЬ МУЗЫКАЛЬНОЙ БИТВЫ!'}</h2><h1 class="ans">${w.map(x=>esc(x[0])).join('<br>')}</h1><table>${t.map(x=>`<tr><td>${1+t.filter(y=>y[1]>x[1]).length} место</td><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table><p>${btn('again','СЫГРАТЬ ЕЩЁ РАЗ','go')}</p>${btn('back','Вернуться к игре')}`}
+save()}
+
+function dialog(html){const d=$('#dlg');d.innerHTML=html+'<div>'+btn('close','Закрыть')+'</div>';d.showModal()}
+const confirmBox=(q,a)=>dialog(`<h2>${q}</h2>${btn(a,'Да','go')}`);
+const scoreBox=()=>dialog(`<h2>Правка счёта</h2>${S.names.map((n,k)=>`<p>${esc(n)}: <b>${S.scores[k]}</b><br><button data-a="adj" data-k="${k}" data-d="-50">−50</button><button data-a="adj" data-k="${k}" data-d="50">+50</button></p>`).join('')}`);
+function music(){dialog(`<h2>Музыка</h2><p>Открывайте до игры и не на общем экране: здесь видны ответы. Используйте записи, которые вам разрешено воспроизводить. Выберите сразу несколько файлов с именами 01.mp3 … 40.mp3 или добавьте по одному.</p><input type="file" accept="audio/*" multiple id="bulk"><p>Длина фрагмента: <select id="len">${[10,12,15].map(v=>`<option ${v==S.len?'selected':''}>${v}</option>`).join('')}</select> с</p>${SONGS.map((s,i)=>`<div class="song">${i+1}. ${esc(s[1])} — ${esc(s[0])} ${files[i]?'✅':''}<br><input type="file" accept="audio/*" data-file="${i}"> старт с <input type="number" min="0" data-start="${i}" value="${S.starts[i]||0}" style="width:80px"> с</div>`).join('')}`)}
+function finish(){stop();S.view='end';render();tone([523,659,784,1047,784,1047]);confetti()}
+function confetti(){const c=document.createElement('canvas'),x=c.getContext('2d');document.body.append(c);c.width=innerWidth;c.height=innerHeight;const p=Array.from({length:180},(_,k)=>[Math.random()*c.width,-Math.random()*c.height,2+Math.random()*3,['#ff3da5','#3fe0ff','#8b3dff','#fff'][k%4]]);let n=0;(function f(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q[1]+=q[2];x.fillStyle=q[3];x.fillRect(q[0]+Math.sin(q[1]/30)*12,q[1],8,12)});++n<420?requestAnimationFrame(f):c.remove()})()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=+b.dataset.k,i=S.i,r=S.r[i]||(S.r[i]={}),d=$('#dlg');
+if(a=='play')return play();if(a=='stop')return stop();
+if(a=='close')return d.close();
+if(a=='rules')return dialog('<h2>Правила</h2><p>40 раундов, 8 категорий. Ведущий включает фрагмент, команды угадывают. Название и исполнитель дают все баллы (100–500), только исполнитель — половину. Команды отвечают по очереди: если одна не знает, ход переходит следующей. Баллы за раунд начисляются один раз.</p>');
+if(a=='music')return music();
+if(a=='score')return scoreBox();
+if(a=='new')return confirmBox('Стереть счёт и начать заново?','again');
+if(a=='end')return confirmBox('Завершить игру и показать итоги?','finish');
+d.close();hit=-1;
+if(a=='finish')return finish();
+if(a=='start'||a=='back')S.view='game';
+if(a=='menu'){stop();S.view='menu'}
+if(a=='again'){stop();S={...fresh(),names:S.names,starts:S.starts,len:S.len}}
+if(a=='show'){r.shown=true;stop();tone([523,784])}
+if((a=='full'||a=='half')&&!r.pts){stop();r.pts=(i%5+1)*100/(a=='half'?2:1);r.team=turn();r.shown=true;S.scores[r.team]+=r.pts;hit=r.team;tone([523,659,784,1047])}
+if(a=='undo'){S.scores[r.team]-=r.pts;delete r.pts}
+if(a=='adj'){S.scores[k]=Math.max(0,S.scores[k]+ +b.dataset.d);render();return scoreBox()}
+if(a=='no'){r.tries=(r.tries||0)+1;if(r.tries>2){stop();r.shown=true}}
+if(a=='redo')r.tries=2;
+if(a=='auto')S.auto=!S.auto;
+if(a=='prev'){stop();S.i--}
+if(a=='next'){stop();if(i==SONGS.length-1)return finish();S.i++}
+render()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.name!=null){S.names[d.name]=t.value.trim()||'Команда №'+(+d.name+1);save()}
+if(d.file!=null&&t.files[0]){setFile(+d.file,t.files[0]);t.insertAdjacentText('afterend',' ✅')}
+if(d.start!=null){S.starts[d.start]=+t.value;save()}
+if(t.id=='len'){S.len=+t.value;save();if($('#time'))$('#time').textContent=S.len+' с'}
+if(t.id=='bulk'){let n=0;for(const f of t.files){const m=parseInt(f.name);if(m>=1&&m<=SONGS.length){setFile(m-1,f);n++}}t.insertAdjacentText('afterend',` Подключено: ${n}`)}});
+render();
+</script></body></html>
